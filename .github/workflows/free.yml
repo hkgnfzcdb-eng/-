@@ -1,0 +1,20 @@
+name: PING X Free
+on: [push, workflow_dispatch]
+permissions:
+  contents: write
+jobs:
+  free:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -oq Free*.zip
+      - uses: actions/setup-java@v4
+        with: {distribution: temurin, java-version: 17}
+      - uses: gradle/actions/setup-gradle@v4
+        with: {gradle-version: "8.14.3"}
+      - run: cd pingx-free && gradle assembleDebug bundleRelease
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          O=pingx-free/app/build/outputs
+          gh release create free-v1 $O/apk/debug/app-debug.apk $O/bundle/release/app-release.aab --title "PING X Free" --notes "Free version" || gh release upload free-v1 $O/apk/debug/app-debug.apk $O/bundle/release/app-release.aab --clobber
